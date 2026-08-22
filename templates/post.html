@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title if post else 'Not Found' }}{% endblock %}
+{% block content %}
+{% if post %}
+<article>
+    <h1>{{ post.title }}</h1>
+    <p class="meta">by {{ post.author }} &middot; {{ post.likes }} likes</p>
+
+    <div class="post-body">{{ post.body }}</div>
+
+    <form action="{{ url_for('like_post', post_id=post.id) }}" method="post">
+        <button type="submit">👍 Like</button>
+    </form>
+
+    <h3>Comments</h3>
+    <ul class="comments">
+        {% for c in comments %}
+        <li><strong>{{ c.author }}:</strong> {{ c.text }}</li>
+        {% else %}
+        <li>No comments yet.</li>
+        {% endfor %}
+    </ul>
+
+    {% if session.get('user') %}
+    <form action="{{ url_for('add_comment', post_id=post.id) }}" method="post" class="comment-form">
+        <textarea name="text" required placeholder="Add a comment..."></textarea>
+        <button type="submit">Submit</button>
+    </form>
+    {% else %}
+    <p><a href="{{ url_for('login') }}">Log in</a> to add a comment.</p>
+    {% endif %}
+</article>
+{% else %}
+<p>Post not found.</p>
+{% endif %}
+{% endblock %}
